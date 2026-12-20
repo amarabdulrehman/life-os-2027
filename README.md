@@ -2,7 +2,7 @@
 
 An all-in-one life planner in a clean Apple style: tasks, time blocking, habits, health, money, journal, goals and insights on one dashboard. Built as a single, dependency-free HTML app.
 
-**Live demo:** see the Vercel link in this repo's About section.
+**Live demo:** [personal-planner-2027.vercel.app](https://personal-planner-2027.vercel.app)
 
 ## Features
 
