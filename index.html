@@ -951,6 +951,12 @@ code{font:500 13px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--
 .qtop input[type=text]::placeholder{color:rgba(255,255,255,.55)}
 .qtop input[type=checkbox]{border-color:rgba(255,255,255,.6)}.qtop input[type=checkbox]:checked{background:#fff;border-color:#fff}
 .x.mini.pinon{color:var(--acc)}
+
+.gm3{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 110px 36px}
+.gm4{grid-template-columns:minmax(0,1.2fr) auto minmax(0,.9fr) 100px 36px}
+.gm3 select,.gm4 select{min-width:0;width:100%}
+@media(max-width:600px){.gm4{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 90px 32px}.gm4 select:first-of-type{display:none}}
+.srcchip{font-size:11.5px;color:var(--mute);background:var(--glass2);border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap}
 </style>
 
 <nav id="tabbar" aria-label="Tabs"></nav>
@@ -983,6 +989,8 @@ const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const DAYL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const MOODS=['','Rough','Low','Okay','Good','Great'];
 const AREAS=['Career','Health','Money','Learning','Relationships','Personal','Business'];
+const SRCS=['Krimsols client','Freelance (Fiverr, Upwork)','Remote job','Family','Scholarship or stipend','Prize','Other'],PAYV=['Cash','Bank','JazzCash','Easypaisa','Card','Payoneer'];
+const srcOpts=[['','Where from?'],...SRCS.map(x=>[x,x])],payOpts=PAYV.map(x=>[x,x]);
 const CATS=['Food','Transport','Bills','Shopping','Health','Education','Fun','Family','Savings','Other'];
 const HCOL=['#007aff','#ff2d55','#34c759','#ff9500','#5ac8fa','#af52de','#ffcc00'];
 const PRI=['None','Low','Medium','High'],PRIC=['','#34c759','#ff9500','#ff3b30'];
@@ -1030,7 +1038,7 @@ function defaults(k){
 }
 function get(k){if(k.startsWith('t-'))return docs[k];if(!docs[k])docs[k]=defaults(k);else{const d=defaults(k);for(const x in d)if(docs[k][x]===undefined)docs[k][x]=d[x]}return docs[k]}
 const peek=k=>docs[k];
-const TPL={goal:()=>({t:'',done:false}),habit:()=>({id:uid(),name:'',color:HCOL[Math.floor(Math.random()*HCOL.length)],tgt:7}),ygoal:()=>({id:uid(),t:'',area:'Personal',prog:0,due:'',ms:[]}),ms:()=>({t:'',done:false}),sub:()=>({id:uid(),t:'',done:false}),bucket:()=>({t:'',done:false}),inc:()=>({n:'',a:0}),rinc:()=>({n:'',a:0}),exp:()=>({n:'',cat:'Food',a:0}),book:()=>({t:'',a:'',st:'To read'}),save:()=>({n:'',target:0,saved:0}),subsc:()=>({n:'',a:0,day:1}),watch:()=>({t:'',type:'Movie',st:'Want',r:'-'}),course:()=>({n:'',where:'',prog:0}),idea:()=>({t:'',done:false}),cd:()=>({t:'',date:''}),recur:()=>({id:uid(),t:'',freq:'Daily',dow:'Mon'}),pIdea:()=>({id:uid(),t:'',st:'Idea',due:'',nx:''}),pActive:()=>({id:uid(),t:'',st:'Active',due:'',nx:''}),pPaused:()=>({id:uid(),t:'',st:'Paused',due:'',nx:''}),pDone:()=>({id:uid(),t:'',st:'Done',due:'',nx:''})};
+const TPL={goal:()=>({t:'',done:false}),habit:()=>({id:uid(),name:'',color:HCOL[Math.floor(Math.random()*HCOL.length)],tgt:7}),ygoal:()=>({id:uid(),t:'',area:'Personal',prog:0,due:'',ms:[]}),ms:()=>({t:'',done:false}),sub:()=>({id:uid(),t:'',done:false}),bucket:()=>({t:'',done:false}),inc:()=>({n:'',src:'',a:0}),rinc:()=>({n:'',src:'',a:0}),exp:()=>({n:'',cat:'Food',via:'Cash',a:0}),book:()=>({t:'',a:'',st:'To read'}),save:()=>({n:'',target:0,saved:0}),subsc:()=>({n:'',via:'Bank',a:0,day:1}),watch:()=>({t:'',type:'Movie',st:'Want',r:'-'}),course:()=>({n:'',where:'',prog:0}),idea:()=>({t:'',done:false}),cd:()=>({t:'',date:''}),recur:()=>({id:uid(),t:'',freq:'Daily',dow:'Mon'}),pIdea:()=>({id:uid(),t:'',st:'Idea',due:'',nx:''}),pActive:()=>({id:uid(),t:'',st:'Active',due:'',nx:''}),pPaused:()=>({id:uid(),t:'',st:'Paused',due:'',nx:''}),pDone:()=>({id:uid(),t:'',st:'Done',due:'',nx:''})};
 function setPath(o,p,v){const ps=p.split('.');let x=o;for(let i=0;i<ps.length-1;i++){const k=ps[i];if(x[k]==null||typeof x[k]!=='object')x[k]={};x=x[k]}x[ps.at(-1)]=v}
 function getPath(o,p){return p.split('.').reduce((x,k)=>x==null?undefined:x[k],o)}
 
@@ -1359,7 +1367,7 @@ const HINTS={
  matrix:'Sort tasks by urgent and important. Do the top-left first, schedule the top-right, keep the rest small.',
  habits:'Tick a habit each day you do it. Weekly targets (like 5 of 7 days) keep streaks fair, and one missed day a week is forgiven.',
  health:'Log sleep, water, workouts and meals for the day. Insights uses this to find what makes your days better.',
- money:'Add income and every expense with a category. Subscriptions and monthly income repeat on their own.',
+ money:'Add income with where it came from, and every expense with a category and what you paid with. Monthly income and subscriptions repeat on their own.',
  journal:'A few lines a day is enough. Use the prompt if you do not know what to write.',
  goals:'Break each goal into steps. Ticking steps moves the progress bar by itself.',
  insights:'After a week or two of use, this shows your best days, habits that help, and trends.',
@@ -1706,16 +1714,18 @@ function vMoney(){
  const mx=Math.max(1,...cats.map(c=>Math.max(c[1],c[2])));
  const six=Array.from({length:6},(_,i)=>new Date(y,mi-5+i,1)),sixE=six.map(d=>monthMoney(d).exp);
  return `<section class="card"><div class="stats" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div><small>Income</small><b>${tick(M.inc,'Rs ')}</b></div><div><small>Spent</small><b>${tick(M.exp,'Rs ')}</b></div><div><small>Left</small><b class="${M.left<0?'neg':M.left>0?'pos':''}">${money(M.left)}</b></div><div><small>Savings rate</small><b class="${M.rate<0?'neg':M.rate>=20?'pos':''}">${M.inc?M.rate+'%':'–'}</b></div></div>
- <div class="two"><div><h4>Income this month</h4>${o.inc.map((x,i)=>`<div class="grow g2">${inp(k,`inc.${i}.n`,x.n,'Source')}${num(k,`inc.${i}.a`,x.a,'0',true,'Amount')}${del(k,'inc',i)}</div>`).join('')}${add(k,'inc','inc','Add income (client payment, salary…)')}
- ${l.recInc.length?`<h4>Every month</h4>${l.recInc.map(x=>`<div class="grow g2"><span>${esc(x.n||'Recurring income')}</span><span style="text-align:right">${money(x.a)}</span><span></span></div>`).join('')}`:''}</div>
- <div><h4>Expenses this month</h4>${o.exp.map((x,i)=>`<div class="grow g3">${inp(k,`exp.${i}.n`,x.n,'What')}${sel(k,`exp.${i}.cat`,x.cat,CATS,'Category')}${num(k,`exp.${i}.a`,x.a,'0',true,'Amount')}${del(k,'exp',i)}</div>`).join('')}${add(k,'exp','exp','Add an expense')}
+ <div class="two"><div><h4>Income this month</h4>${o.inc.map((x,i)=>`<div class="grow gm3">${inp(k,`inc.${i}.n`,x.n,'What for, e.g. SAL\'S website')}${sel(k,`inc.${i}.src`,x.src||'',srcOpts,'Where it came from')}${num(k,`inc.${i}.a`,x.a,'0',true,'Amount')}${del(k,'inc',i)}</div>`).join('')}${add(k,'inc','inc','Add income (client payment, salary…)')}
+ ${l.recInc.length?`<h4>Every month</h4>${l.recInc.map(x=>`<div class="grow g2"><span>${esc(x.n||'Recurring income')}${x.src?`<span class="srcchip">${esc(x.src)}</span>`:''}</span><span style="text-align:right">${money(x.a)}</span><span></span></div>`).join('')}`:''}</div>
+ <div><h4>Expenses this month</h4>${o.exp.map((x,i)=>`<div class="grow gm4">${inp(k,`exp.${i}.n`,x.n,'What')}${sel(k,`exp.${i}.cat`,x.cat,CATS,'Category')}${sel(k,`exp.${i}.via`,x.via||'Cash',payOpts,'Paid from')}${num(k,`exp.${i}.a`,x.a,'0',true,'Amount')}${del(k,'exp',i)}</div>`).join('')}${add(k,'exp','exp','Add an expense')}
  ${M.subs?`<div class="grow g3" style="color:var(--mute)"><span>Subscriptions (automatic)</span><span class="chip">Bills</span><span style="text-align:right">${money(M.subs)}</span><span></span></div>`:''}</div></div></section>
  <div class="bento"><section class="card s6"><h3>${I('wallet')}Spending vs budget</h3>${cats.length?cats.map(([c,v,lim])=>`<div class="br"><span>${c}</span><span class="t"><i class="${lim&&v>lim?'over':''}" style="width:${v/mx*100}%"></i></span><span>${money(v)}${lim?' / '+money(lim).slice(3):''}</span></div>`).join(''):'<p class="empty">Add expenses to see where your money goes.</p>'}
  <details><summary>Set monthly limits per category</summary>${CATS.map(c=>`<div class="grow g2"><span>${c}</span>${num('life','limits.'+c,l.limits[c],'No limit',true,c+' limit')}<span></span></div>`).join('')}</details></section>
  <section class="card s6"><h3>${I('trend')}Spending, last 6 months</h3>${bars(sixE,six.map(d=>MONTHS[d.getMonth()].slice(0,3)),5,v=>v>=1000?Math.round(v/1000)+'k':v)}</section>
- <section class="card s4"><h3>${I('repeat')}Recurring income <span class="cnt">every month</span></h3>${l.recInc.map((s,i)=>`<div class="grow g2">${inp('life',`recInc.${i}.n`,s.n,'Retainer, salary, allowance','data-r')}${num('life',`recInc.${i}.a`,s.a,'Rs',true,'Amount')}${del('life','recInc',i)}</div>`).join('')}${add('life','recInc','rinc','Add recurring income')}</section>
- <section class="card s4"><h3>${I('repeat')}Subscriptions <span class="cnt">${money(M.subs)}/mo</span></h3>${l.subs.map((s,i)=>`<div class="grow g2">${inp('life',`subs.${i}.n`,s.n,'Netflix, Spotify, domain…','data-r')}${num('life',`subs.${i}.a`,s.a,'Rs',true,'Amount')}${del('life','subs',i)}</div>`).join('')}${add('life','subs','subsc','Add a subscription')}<p class="muted" style="margin:8px 0 0">Counted in every month's spending automatically.</p></section>
- <section class="card s4"><h3>${I('target')}Savings goals</h3>${l.savings.map((s,i)=>{const p=s.target?Math.min(100,s.saved/s.target*100):0;return`<div class="grow g8">${inp('life',`savings.${i}.n`,s.n,'Laptop, trip, emergency fund')}${num('life',`savings.${i}.saved`,s.saved,'Saved',true,'Saved')}${num('life',`savings.${i}.target`,s.target,'Target',true,'Target')}${del('life','savings',i)}</div><div class="prog" style="margin:2px 0 10px"><i style="width:${p}%"></i></div>`}).join('')}${add('life','savings','save','Add a savings goal')}</section></div>`;
+ <section class="card s4"><h3>${I('repeat')}Recurring income <span class="cnt">every month</span></h3>${l.recInc.map((s,i)=>`<div class="grow gm3">${inp('life',`recInc.${i}.n`,s.n,'Retainer, salary, allowance','data-r')}${sel('life',`recInc.${i}.src`,s.src||'',srcOpts,'Where it comes from')}${num('life',`recInc.${i}.a`,s.a,'Rs',true,'Amount')}${del('life','recInc',i)}</div>`).join('')}${add('life','recInc','rinc','Add recurring income')}</section>
+ <section class="card s4"><h3>${I('repeat')}Subscriptions <span class="cnt">${money(M.subs)}/mo</span></h3>${l.subs.map((s,i)=>`<div class="grow gm3">${inp('life',`subs.${i}.n`,s.n,'Netflix, Spotify, domain…','data-r')}${sel('life',`subs.${i}.via`,s.via||'Bank',payOpts,'Paid from')}${num('life',`subs.${i}.a`,s.a,'Rs',true,'Amount')}${del('life','subs',i)}</div>`).join('')}${add('life','subs','subsc','Add a subscription')}<p class="muted" style="margin:8px 0 0">Counted in every month's spending automatically.</p></section>
+ <section class="card s4"><h3>${I('target')}Savings goals</h3>${l.savings.map((s,i)=>{const p=s.target?Math.min(100,s.saved/s.target*100):0;return`<div class="grow g8">${inp('life',`savings.${i}.n`,s.n,'Laptop, trip, emergency fund')}${num('life',`savings.${i}.saved`,s.saved,'Saved',true,'Saved')}${num('life',`savings.${i}.target`,s.target,'Target',true,'Target')}${del('life','savings',i)}</div><div class="prog" style="margin:2px 0 10px"><i style="width:${p}%"></i></div>`}).join('')}${add('life','savings','save','Add a savings goal')}</section>
+ <section class="card s6"><h3>${I('trend')}Where your income comes from <span class="cnt">${MONTHS[mi]}</span></h3>${(()=>{const g={};o.inc.forEach(x=>{const k2=x.src||'Not set';g[k2]=(g[k2]||0)+(+x.a||0)});l.recInc.forEach(x=>{const k2=(x.src||'Not set')+' (monthly)';g[k2]=(g[k2]||0)+(+x.a||0)});const r=Object.entries(g).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);return r.length?hbars(r.map(([n,v])=>[n,v,money(v)])):'<p class="empty">Add income above and pick where it came from.</p>'})()}</section>
+ <section class="card s6"><h3>${I('wallet')}How you paid <span class="cnt">${MONTHS[mi]}</span></h3>${(()=>{const g={};o.exp.forEach(x=>{const k2=x.via||'Cash';g[k2]=(g[k2]||0)+(+x.a||0)});l.subs.forEach(x=>{const k2=x.via||'Bank';g[k2]=(g[k2]||0)+(+x.a||0)});const r=Object.entries(g).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);return r.length?hbars(r.map(([n,v])=>[n,v,money(v)])):'<p class="empty">Add expenses to see what you pay with most.</p>'})()}</section></div>`;
 }
 
 function vJournal(){
