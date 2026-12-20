@@ -804,6 +804,11 @@ input[type=checkbox]:checked{background:var(--acc);border-color:var(--acc)}
 kbd{font:600 12px Inter,sans-serif;background:var(--glass2);border:1px solid var(--line);border-bottom-width:2px;border-radius:7px;padding:2px 7px;color:var(--ink)}
 code{font:500 13px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--glass2);border-radius:6px;padding:2px 6px}
 .blue code{background:rgba(255,255,255,.15)}
+
+/* wide screens */
+@media(min-width:1500px){.tb,.page{max-width:1680px}.tb{padding:16px 44px}.ph{padding:28px 44px 18px}main{padding:12px 44px 90px}.bento{gap:22px}.card{padding:28px 30px}}
+@media(min-width:1850px){.tb,.page{max-width:1880px}.ph h1{font-size:72px}.bign{font-size:70px}.hchart svg{height:190px!important}.card h3{font-size:18.5px}.trow,.crow{font-size:15.5px}}
+@media(min-width:2300px){.tb,.page{max-width:2200px}}
 </style>
 
 <nav id="tabbar" aria-label="Tabs"></nav>
@@ -1153,7 +1158,7 @@ function vDash(){
  <section class="card s4"><h3>How are you today?</h3>${checkin(k,o)}<h4>Sleep last night</h4><div class="row">${num(k,'sleep',o.sleep,'Hours',false,'Hours slept')}<span class="muted">hours</span></div></section>
 
  <section class="card s5"><div class="hrow" style="margin-bottom:6px"><h3 style="margin:0">2027 goals</h3><a class="cardlink" href="#goals" data-a="go" data-v="goals">All goals</a></div>${goals.length?goals.map(g=>`<div class="crow" style="display:block"><div class="row" style="justify-content:space-between"><span>${esc(g.t||'Untitled goal')}<small>${esc(g.area)}</small></span><b>${gProg(g)}%</b></div><div class="prog" style="margin-top:8px"><i style="width:${gProg(g)}%"></i></div></div>`).join(''):'<div class="empty2"><b>No goals yet</b><a href="#goals" data-a="go" data-v="goals" style="color:var(--acc)">Set your 2027 goals</a></div>'}</section>
- <section class="card s3"><h3>Countdowns</h3>${cds.length?cds.map(c=>{const n=Math.round((parse(c.date)-t)/864e5);return`<div class="crow"><span>${esc(c.t||'Event')}<small>${esc(shortD(c.date))}</small></span><b>${n===0?'Today':n+'d'}</b></div>`}).join(''):'<div class="empty2"><b>Nothing to count down</b><a href="#settings" data-a="go" data-v="settings" style="color:var(--acc)">Add exams, trips or launches</a></div>'}</section>
+ <section class="card s3"><div class="hrow" style="margin-bottom:6px"><h3 style="margin:0">Coming up</h3><a class="cardlink" href="#work" data-a="go" data-v="work">All</a></div>${(()=>{const lim=ymd(addD(t,21)),it=[...cfg.countdowns.filter(c=>c.date&&c.date>=ty).map(c=>({d:c.date,t:c.t||'Event',k:'Countdown'})),...allTasks().filter(x=>!x.done&&x.due&&x.due<=lim).map(x=>({d:x.due,t:x.t||'Task',k:'Deadline'})),...(get('life').projects||[]).filter(p=>p.st!=='Done'&&p.due&&p.due>=ty&&p.due<=lim).map(p=>({d:p.due,t:p.t,k:'Project'}))].sort((a,b)=>a.d>b.d?1:-1).slice(0,6);return it.length?it.map(x=>{const n=Math.round((parse(x.d)-t)/864e5);return`<div class="crow"><span>${esc(x.t)}<small>${x.k} · ${esc(shortD(x.d))}</small></span><b class="${n<0?'neg':''}">${n<0?'Overdue':n===0?'Today':n===1?'Tomorrow':n+'d'}</b></div>`}).join(''):'<div class="empty2"><b>Nothing coming up</b>Add a deadline with <code>due fri</code>, or a countdown in <a href="#settings" data-a="go" data-v="settings" style="color:var(--acc)">Settings</a></div>'})()}</section>
  <section class="card s4"><h3>Journal</h3><p style="margin:0 0 10px;font-weight:500">${esc(pr)}</p>${ta(k,'jr',o.jr,'Write a few lines…',4)}</section>
  </div>`;
 }
